@@ -1,0 +1,14 @@
+/clipboard
+/.taste-skill/
+*.pem
+*.key
+*.crt
+/docs/superpowers/
+/.agents/
+/.codex/
+/.aws/
+/node_modules/
+.env
+.env.*
+*.p12
+*.pfx

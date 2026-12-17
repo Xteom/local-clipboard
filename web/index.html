@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Local Clipboard</title>
+  <link rel="icon" href="/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/app.css">
+  <script defer src="/app.js"></script>
+</head>
+<body>
+<svg hidden xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="lockIcon" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+  <symbol id="copyIcon" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v9a1 1 0 0 0 1 1h1"/></symbol>
+  <symbol id="trashIcon" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3m-9 0 1 14a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-14m-8 4v7m4-7v7"/></symbol>
+  <symbol id="timeIcon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="sendIcon" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+</svg>
+<main>
+  <div id="gate">
+    <section class="panel signin">
+      <div class="brand"><img src="/logo.svg" alt="" width="32" height="32">Local Clipboard</div>
+      <h1 id="title">Connecting…</h1>
+      <p id="intro">Checking the local server.</p>
+      <noscript>This page requires JavaScript to connect.</noscript>
+      <form id="access" hidden autocomplete="off">
+        <div id="verification" hidden>
+          <p>Compare the certificate’s SHA-256 fingerprint in your browser with the one on the host computer. Stop if they differ or your device policy blocks access.</p>
+          <label class="check"><input id="verified" type="checkbox"> I verified the certificate.</label>
+        </div>
+        <label for="password" id="passwordLabel">Password</label>
+        <input id="password" type="password" required autocomplete="off" maxlength="512">
+        <div id="confirmation" hidden>
+          <label for="confirm">Confirm password</label>
+          <input id="confirm" type="password" autocomplete="new-password" maxlength="512">
+        </div>
+        <button id="enter" class="primary">Open clipboard</button>
+      </form>
+      <button id="retry" hidden>Try again</button>
+      <p id="gateMsg" role="alert"></p>
+    </section>
+  </div>
+
+  <div id="board" hidden>
+    <header>
+      <div class="brand"><img src="/logo.svg" alt="" width="30" height="30">Local Clipboard</div>
+      <div class="actions">
+        <button id="lock"><svg><use href="#lockIcon"/></svg>Lock</button>
+      </div>
+    </header>
+    <div class="columns">
+      <div class="left">
+        <section class="panel composer">
+          <h1><label for="draft">Share text</label></h1>
+          <form id="compose">
+            <textarea id="draft" placeholder="Paste a link or type a note…" rows="6" autocomplete="off" autocapitalize="off" spellcheck="false" aria-describedby="size"></textarea>
+            <div class="between">
+              <small id="size">16 KB limit</small>
+              <button id="share" class="primary" disabled>Share <svg><use href="#sendIcon"/></svg></button>
+            </div>
+          </form>
+          <p id="feedback" role="status"></p>
+        </section>
+        <details id="connection" class="panel" hidden>
+          <summary>Connect another device</summary>
+          <p>Open this address on the same Wi-Fi.</p>
+          <strong id="address"></strong>
+          <p>Compare this SHA-256 fingerprint with the certificate shown by the other browser.</p>
+          <code id="fingerprint"></code>
+        </details>
+        <div class="actions admin" id="admin" hidden>
+          <button id="change">Change password</button>
+          <button id="shutdown">Stop server</button>
+        </div>
+      </div>
+      <section class="panel history">
+        <div class="between">
+          <h2>History <span id="count"></span></h2>
+          <button id="clear" class="plain" disabled>Clear all</button>
+        </div>
+        <p class="retention"><svg><use href="#timeIcon"/></svg>Each clip expires after 30 minutes.</p>
+        <div id="empty" hidden>
+          <strong>No clips yet</strong>
+          <p>Text you share from either device will appear here.</p>
+        </div>
+        <ol id="clips"></ol>
+      </section>
+    </div>
+  </div>
+</main>
+<template id="row">
+  <li>
+    <div class="body">
+      <p class="text" dir="auto"></p>
+      <small></small>
+    </div>
+    <div class="actions">
+      <button class="copy"><svg><use href="#copyIcon"/></svg><span>Copy</span></button>
+      <button class="plain remove" aria-label="Delete clip" title="Delete clip"><svg><use href="#trashIcon"/></svg></button>
+    </div>
+  </li>
+</template>
+<dialog id="stopDialog" aria-labelledby="stopTitle">
+  <h2 id="stopTitle">Stop the server?</h2>
+  <p>This clears shared history and disconnects both devices. Your password stays the same.</p>
+  <div class="actions">
+    <button data-cancel autofocus>Cancel</button>
+    <button id="stop" class="danger">Stop server</button>
+  </div>
+</dialog>
+<dialog id="eraseDialog" aria-labelledby="eraseTitle">
+  <h2 id="eraseTitle">Clear clipboard history?</h2>
+  <p>This removes all shared clips from both devices.</p>
+  <div class="actions">
+    <button data-cancel autofocus>Cancel</button>
+    <button id="erase" class="danger">Clear history</button>
+  </div>
+</dialog>
+<dialog id="changeDialog" aria-labelledby="changeTitle">
+  <h2 id="changeTitle">Change password</h2>
+  <p>Use at least 14 characters. Saving clears the history and locks both devices.</p>
+  <form id="rotate" autocomplete="off">
+    <label for="old">Current password</label>
+    <input id="old" type="password" required autocomplete="off">
+    <label for="newPassword">New password</label>
+    <input id="newPassword" type="password" required autocomplete="new-password" maxlength="512">
+    <label for="repeat">Confirm new password</label>
+    <input id="repeat" type="password" required autocomplete="new-password" maxlength="512">
+    <p id="changeMsg" role="alert"></p>
+    <div class="actions">
+      <button data-cancel type="button">Cancel</button>
+      <button id="save" class="primary">Save password</button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>

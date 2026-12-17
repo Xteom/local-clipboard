@@ -1,0 +1,113 @@
+:root {
+  --ground:#f2f4f7; --surface:#fff; --ink:#141414; --muted:#626971;
+  --line:#e1e4e8; --edge:#ced2d7; --blue:#1d5fbf; --error:#a42624;
+  font: 14px/1.5 "Geist", "Open Sans", system-ui, sans-serif;
+  font-variant-numeric:tabular-nums;
+  color:var(--ink);
+  background:var(--ground);
+}
+* { box-sizing:border-box }
+[hidden] { display:none !important }
+body, h1, h2, ol, p, form { margin:0 }
+body { min-height:100vh }
+img,svg { flex:none; display:block }
+svg { width:17px; height:17px; stroke:currentColor; fill:none; stroke-width:1.75; stroke-linecap:round; stroke-linejoin:round }
+h1,h2 { font-size:20px; line-height:1.3; letter-spacing:-.025em; font-weight:600 }
+p, small { color:var(--muted) }
+small { font-size:12px }
+input,textarea,button { font:inherit; color:inherit }
+input:not([type=checkbox]),textarea {
+  display:block; background:var(--surface); width:100%; padding:10px 12px;
+  border:1px solid var(--edge); border-radius:6px; font-size:16px;
+}
+input[type=checkbox] { width:18px; height:18px; margin:0; accent-color:var(--ink) }
+textarea { line-height:1.55; resize:vertical; min-height:110px; max-height:55vh; margin:16px 0 12px }
+textarea::placeholder { color:var(--muted) }
+form label { display:block; font-weight:500; margin:16px 0 7px }
+button, .actions, .between, .brand, header, .retention, .check { display:flex; align-items:center; gap:8px }
+button {
+  justify-content:center; white-space:nowrap; font-weight:500; min-height:38px; cursor:pointer;
+  border-radius:6px; border:1px solid var(--edge); background:var(--surface); padding:7px 14px;
+}
+button:hover:not(:disabled) { background:var(--ground); border-color:var(--muted) }
+button:active:not(:disabled) { transform:translateY(1px) }
+button:disabled { cursor:default; color:var(--muted) }
+button.primary,button.danger { background:var(--ink); color:white; border-color:transparent; padding-inline:20px }
+button.primary:hover:not(:disabled) { background:#32363a; border-color:transparent }
+button.danger { background:var(--error) }
+button.danger:hover:not(:disabled) { background:#781812 }
+button.primary:disabled { color:#555d67; background:#e8eaec }
+button.plain { background:none; border-color:transparent; padding:7px; color:var(--muted) }
+button.plain:hover:not(:disabled) { color:var(--error); border-color:transparent }
+:focus-visible { outline:2px solid var(--blue); outline-offset:3px }
+.actions { justify-content:flex-end }
+.admin { justify-content:flex-start; flex-wrap:wrap }
+.admin button { color:var(--muted); font-size:13px; background:transparent }
+#shutdown:hover { color:var(--error) }
+.between,header { justify-content:space-between }
+.brand { font-weight:600; font-size:19px; letter-spacing:-.035em; gap:10px }
+.panel,dialog { background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:24px }
+#gate { min-height:100svh; display:grid; place-items:center; padding:24px 16px }
+.signin,dialog { width:min(100%,424px); padding:32px }
+.signin .brand { margin-bottom:32px }
+.signin h1 { font-size:24px; margin-bottom:8px }
+.signin form { margin-top:24px }
+.signin button { width:100%; margin-top:20px; min-height:44px }
+#verification { margin:16px 0 20px; padding:14px; border-radius:6px; background:var(--ground); font-size:13px }
+#verification p { color:var(--ink) }
+.check { cursor:pointer; margin:12px 0 0 }
+[role=alert]:not(:empty), #feedback:not(:empty) { margin-top:14px; font-size:13px }
+[role=alert], .error { color:var(--error) }
+#board { max-width:1148px; margin:auto; padding:36px 24px 72px }
+header { gap:16px; margin-bottom:28px }
+/* At 1100px, a 380px composer, 16px gutter and 704px history. */
+.columns { display:grid; gap:16px; grid-template-columns:minmax(320px,380px) minmax(0,1fr); align-items:start }
+.left { min-width:0; display:grid; gap:16px; position:sticky; top:16px }
+summary { cursor:pointer; font-weight:500 }
+details p { margin:14px 0 5px; font-size:13px }
+code { display:block; color:var(--ink); font-size:13px; letter-spacing:.03em; white-space:pre-wrap }
+#address,code { overflow-wrap:anywhere; user-select:all }
+#address { font-size:15px; font-weight:500 }
+#count { color:var(--muted); font-size:15px; font-weight:400; margin-left:4px }
+.retention { font-size:13px; margin-bottom:20px; gap:6px }
+.retention svg { width:15px; height:15px }
+#empty { text-align:center; padding:50px 0 36px; border-top:1px solid var(--line) }
+#empty strong { font-size:16px; font-weight:600 }
+#empty p { margin-top:6px }
+ol { list-style:none; padding:0 }
+li { border-top:1px solid var(--line); padding:18px 0; display:flex; align-items:start; justify-content:space-between; gap:16px }
+li:last-child { padding-bottom:0 }
+.body { min-width:0 }
+.text { font-size:15px; color:var(--ink); overflow-wrap:anywhere; white-space:pre-wrap; max-height:14em; overflow-y:auto }
+.link { color:var(--blue) }
+li small { display:block; margin-top:8px }
+.copy { min-width:92px; font-size:13px; padding:6px 10px }
+.remove { min-width:38px }
+dialog { color:inherit; max-width:calc(100% - 32px) }
+dialog::backdrop { background:rgb(20 20 20 / .34) }
+dialog p { margin-top:10px }
+dialog .actions { margin-top:24px }
+@media(max-width:900px){
+  .columns { grid-template-columns:1fr }
+  .left { position:static }
+  #board { max-width:720px; padding:24px 16px 48px }
+  textarea { height:112px }
+  .left,.columns { gap:12px }
+  .panel { padding:20px }
+  .signin { padding:26px }
+  header { margin-bottom:20px }
+}
+@media(max-width:550px){
+  header,li { flex-wrap:wrap }
+  header { gap:12px }
+  .brand { font-size:18px }
+  .admin button { padding-inline:10px }
+  button { min-height:44px }
+  .remove { min-width:44px }
+  li { display:grid; grid-template-columns:1fr; gap:12px }
+  li .actions { justify-content:start }
+  #board { padding-top:16px }
+  .panel,dialog { padding:18px }
+  .signin { padding:24px }
+}
+@media(max-height:640px){ .left { position:static } }
